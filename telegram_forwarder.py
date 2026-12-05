@@ -76,7 +76,7 @@ def clean_and_brand_text(raw_text: str) -> str:
 
 
 def add_logo_to_image(image_bytes: bytes) -> io.BytesIO:
-    """ওপর-বামের পুরোনো লোগো ও প্যানেল ঢেকে দেয়, কিন্তু কোনো নাম/টেক্সট বসায় না"""
+    """ওপর-বামের পুরোনো লোগো ও প্যানেল চার্টের ব্যাকগ্রাউন্ডের মতো কালো রঙ দিয়ে ঢেকে দেয়"""
     with Image.open(io.BytesIO(image_bytes)) as img:
         img = img.convert("RGB")
         width, height = img.size
@@ -87,7 +87,7 @@ def add_logo_to_image(image_bytes: bytes) -> io.BytesIO:
         y2 = int(height * 0.28)
 
         draw = ImageDraw.Draw(img)
-        draw.rectangle([x1, y1, x2, y2], fill=(15, 23, 42))
+        draw.rectangle([x1, y1, x2, y2], fill=(0, 0, 0))
 
         output = io.BytesIO()
         output.name = "chart_signal.jpg"
@@ -123,7 +123,7 @@ async def handler(event):
             file=event.media if event.media else None,
         )
 
-    print("Forwarded message with cleaned chart and updated text!")
+    print("Forwarded message with black-masked chart and updated text!")
 
 
 async def main():
