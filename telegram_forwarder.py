@@ -8,7 +8,6 @@ from telethon import TelegramClient, events
 from telethon.sessions import StringSession
 
 
-# Render Web Port Health Check
 class HealthCheck(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -79,40 +78,14 @@ def clean_and_brand_text(raw_text: str) -> str:
 
 
 def add_logo_to_image(image_bytes: bytes) -> io.BytesIO:
-  """চার্টের ওপর-বাম কোণার লোগো ঢেকে দিয়ে 𝐇𝐍𝐑 𝐑𝐀𝐁𝐁𝐈 বসায়"""
-  with Image.open(io.BytesIO(image_bytes)) as img:
-    img = img.convert("RGB")
-    width, height = img.size
+    with Image.open(io.BytesIO(image_bytes)) as img:
+        img = img.convert("RGB")
+        width, height = img.size
 
-    # ওপরের বাম কোণায় 'TBM ADVANCE PRO' লোগো ঢেকে দেওয়ার এরিয়া
-    x1 = int(width * 0.02)
-    y1 = int(height * 0.01)
-    x2 = int(width * 0.25)
-    y2 = int(height * 0.07)
-
-    draw = ImageDraw.Draw(img)
-    draw.rectangle([x1, y1, x2, y2], fill=(15, 23, 42))
-
-    font = ImageFont.load_default()
-    text_bbox = draw.textbbox((0, 0), BRAND_LOGO_TEXT, font=font)
-    text_w = text_bbox[2] - text_bbox[0]
-    text_h = text_bbox[3] - text_bbox[1]
-
-    tx = x1 + max(4, ((x2 - x1) - text_w) // 2)
-    ty = y1 + max(2, ((y2 - y1) - text_h) // 2)
-
-    draw.text((tx, ty), BRAND_LOGO_TEXT, fill=(255, 215, 0), font=font)
-
-    output = io.BytesIO()
-    output.name = "chart_signal.jpg"
-    img.save(output, format="JPEG", quality=90)
-    output.seek(0)
-    return output
-
-        x1 = 0
-        y1 = int(height * 0.08)
-        x2 = int(width * 0.44)
-        y2 = int(height * 0.27)
+        x1 = int(width * 0.02)
+        y1 = int(height * 0.01)
+        x2 = int(width * 0.25)
+        y2 = int(height * 0.07)
 
         draw = ImageDraw.Draw(img)
         draw.rectangle([x1, y1, x2, y2], fill=(15, 23, 42))
@@ -122,8 +95,8 @@ def add_logo_to_image(image_bytes: bytes) -> io.BytesIO:
         text_w = text_bbox[2] - text_bbox[0]
         text_h = text_bbox[3] - text_bbox[1]
 
-        tx = x1 + max(8, ((x2 - x1) - text_w) // 2)
-        ty = y1 + max(6, ((y2 - y1) - text_h) // 2)
+        tx = x1 + max(4, ((x2 - x1) - text_w) // 2)
+        ty = y1 + max(2, ((y2 - y1) - text_h) // 2)
 
         draw.text((tx, ty), BRAND_LOGO_TEXT, fill=(255, 215, 0), font=font)
 
