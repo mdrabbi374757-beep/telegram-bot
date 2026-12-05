@@ -79,29 +79,28 @@ def clean_and_brand_text(raw_text: str) -> str:
 
 
 def add_logo_to_image(image_bytes: bytes) -> io.BytesIO:
-    """চার্টের ছবির ওপর-বাম কোণায় আগের লোগো ঢেকে 𝐇𝐍𝐑 𝐑𝐀𝐁𝐁𝐈 বসায়"""
+    """ওপর-বামের লোগো ও স্ট্যাটস প্যানেল ঢেকে দিয়ে 𝐇𝐍𝐑 𝐑𝐀𝐁𝐁𝐈 বসায়"""
     with Image.open(io.BytesIO(image_bytes)) as img:
         img = img.convert("RGB")
         width, height = img.size
 
-        # ওপর-বাম দিকের লোগো এরিয়া নির্ধারণ (প্রয়োজনে নিচের সংখ্যাগুলো সামান্য বদলাতে পারেন)
-        box_w = max(140, int(width * 0.24))
-        box_h = max(42, int(height * 0.14))
+        x1 = 0
+        y1 = int(height * 0.08)
+        x2 = int(width * 0.44)
+        y2 = int(height * 0.27)
 
         draw = ImageDraw.Draw(img)
-
-        # আগের লোগোর ওপর ডার্ক ব্যাকগ্রাউন্ড বক্স দিয়ে ঢেকে দেওয়া
-        draw.rectangle([0, 0, box_w, box_h], fill=(15, 23, 42))
+        draw.rectangle([x1, y1, x2, y2], fill=(15, 23, 42))
 
         font = ImageFont.load_default()
         text_bbox = draw.textbbox((0, 0), BRAND_LOGO_TEXT, font=font)
         text_w = text_bbox[2] - text_bbox[0]
         text_h = text_bbox[3] - text_bbox[1]
 
-        x = max(8, (box_w - text_w) // 2)
-        y = max(6, (box_h - text_h) // 2)
+        tx = x1 + max(8, ((x2 - x1) - text_w) // 2)
+        ty = y1 + max(6, ((y2 - y1) - text_h) // 2)
 
-        draw.text((x, y), BRAND_LOGO_TEXT, fill=(255, 215, 0), font=font)
+        draw.text((tx, ty), BRAND_LOGO_TEXT, fill=(255, 215, 0), font=font)
 
         output = io.BytesIO()
         output.name = "chart_signal.jpg"
