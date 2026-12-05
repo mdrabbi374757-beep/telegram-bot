@@ -3,7 +3,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import io
 import os
 import threading
-from PIL import Image, ImageDraw
+from PIL import Image
 from telethon import TelegramClient, events
 from telethon.sessions import StringSession
 
@@ -76,22 +76,22 @@ def clean_and_brand_text(raw_text: str) -> str:
 
 
 def add_logo_to_image(image_bytes: bytes) -> io.BytesIO:
-    """ওপর-বামের পুরোনো লোগো ও প্যানেল চার্টের ব্যাকগ্রাউন্ডের মতো কালো রঙ দিয়ে ঢেকে দেয়"""
+    """লোগো যেদিকে আছে, ওপর থেকে নিচ পর্যন্ত সেদিকের অংশ কেটে (crop) বাদ দেয়"""
     with Image.open(io.BytesIO(image_bytes)) as img:
         img = img.convert("RGB")
         width, height = img.size
 
-        x1 = int(width * 0.01)
-        y1 = int(height * 0.01)
-        x2 = int(width * 0.28)
-        y2 = int(height * 0.28)
+        # ওপর থেকে নিচ পর্যন্ত বামের ২২% অংশ কেটে বাদ দিয়ে বাকি চার্ট রাখা
+        crop_left = int(width * 0.22)
+        crop_top = 0
+        crop_right = width
+        crop_bottom = height
 
-        draw = ImageDraw.Draw(img)
-        draw.rectangle([x1, y1, x2, y2], fill=(0, 0, 0))
+        cropped_img = img.crop((crop_left, crop_top, crop_right, crop_bottom))
 
         output = io.BytesIO()
         output.name = "chart_signal.jpg"
-        img.save(output, format="JPEG", quality=90)
+        cropped_img.save(output, format="JPEG", quality=90)
         output.seek(0)
         return output
 
@@ -103,14 +103,14 @@ async def handler(event):
     if event.photo:
         raw_photo = await event.download_media(file=bytes)
         try:
-            branded_photo = add_logo_to_image(raw_photo)
+            cropped_photo = add_logo_to_image(raw_photo)
             await client.send_file(
                 TARGET_CHAT,
-                file=branded_photo,
+                file=cropped_photo,
                 caption=updated_text if updated_text else None,
             )
         except Exception as e:
-            print(f"Image branding failed, sending original media: {e}")
+            print(f"Image crop failed, sending original media: {e}")
             await client.send_message(
                 TARGET_CHAT,
                 message=updated_text if updated_text else None,
@@ -123,7 +123,7 @@ async def handler(event):
             file=event.media if event.media else None,
         )
 
-    print("Forwarded message with black-masked chart and updated text!")
+    print("Forwarded message with cropped chart and updated text!")
 
 
 async def main():
