@@ -2,3 +2,5 @@ telethon
 rsa
 pyaes
 pyasn1
+telethon
+Pillow
