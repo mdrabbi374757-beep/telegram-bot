@@ -37,7 +37,7 @@ SOURCE_CHAT = int(os.environ.get("SOURCE_CHAT", 0))
 TARGET_CHAT = int(os.environ.get("TARGET_CHAT", 0))
 SESSION_STRING = os.environ.get("SESSION_STRING", "").strip().strip('"').strip("'")
 
-BRAND_LOGO_TEXT = "𝐇𝐍𝐑 𝐑𝐀𝐁𝐁𝐈"
+BRAND_LOGO_TEXT = "HNR RABBI"
 
 client = TelegramClient(StringSession(SESSION_STRING), API_ID, API_HASH)
 
@@ -82,21 +82,26 @@ def add_logo_to_image(image_bytes: bytes) -> io.BytesIO:
         img = img.convert("RGB")
         width, height = img.size
 
-        x1 = int(width * 0.02)
+        x1 = int(width * 0.01)
         y1 = int(height * 0.01)
-        x2 = int(width * 0.25)
-        y2 = int(height * 0.07)
+        x2 = int(width * 0.26)
+        y2 = int(height * 0.24)
 
         draw = ImageDraw.Draw(img)
         draw.rectangle([x1, y1, x2, y2], fill=(15, 23, 42))
 
-        font = ImageFont.load_default()
+        font_size = max(18, int((y2 - y1) * 0.28))
+        try:
+            font = ImageFont.load_default(size=font_size)
+        except TypeError:
+            font = ImageFont.load_default()
+
         text_bbox = draw.textbbox((0, 0), BRAND_LOGO_TEXT, font=font)
         text_w = text_bbox[2] - text_bbox[0]
         text_h = text_bbox[3] - text_bbox[1]
 
         tx = x1 + max(4, ((x2 - x1) - text_w) // 2)
-        ty = y1 + max(2, ((y2 - y1) - text_h) // 2)
+        ty = y1 + max(4, ((y2 - y1) - text_h) // 2)
 
         draw.text((tx, ty), BRAND_LOGO_TEXT, fill=(255, 215, 0), font=font)
 
@@ -134,7 +139,7 @@ async def handler(event):
             file=event.media if event.media else None,
         )
 
-    print("Forwarded message with updated text and 𝐇𝐍𝐑 𝐑𝐀𝐁𝐁𝐈 logo!")
+    print("Forwarded message with updated text and HNR RABBI logo!")
 
 
 async def main():
